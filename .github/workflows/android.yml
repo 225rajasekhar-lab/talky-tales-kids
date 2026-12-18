@@ -18,6 +18,19 @@ jobs:
         run: npm test
       - name: Prepare Android project
         run: npx expo prebuild --platform android --non-interactive
+      - name: Bundle JavaScript in debug APK
+        run: |
+          python3 - <<'PYBUNDLE'
+    from pathlib import Path
+    import re
+    p = Path('android/app/build.gradle')
+    s = p.read_text()
+    if not re.search(r'(?m)^\s*debuggableVariants\s*=', s):
+        s, n = re.subn(r'(?m)^(\s*)react\s*\{', r'\1react {\n\1    debuggableVariants = []', s, count=1)
+        if n != 1: raise SystemExit('Could not locate React Gradle configuration')
+        p.write_text(s)
+    print('Debug APK will include the JavaScript bundle')
+          PYBUNDLE
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
