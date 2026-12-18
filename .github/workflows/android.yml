@@ -18,21 +18,11 @@ jobs:
         run: npm test
       - name: Prepare Android project
         run: npx expo prebuild --platform android --non-interactive
-      - name: Bundle JavaScript in debug APK
+      - name: Configure Android JS bundling
         run: |
-          python3 - <<'PYBUNDLE'
-    from pathlib import Path
-    import re
-    p = Path('android/app/build.gradle')
-    s = p.read_text()
-    if not re.search(r'(?m)^\s*debuggableVariants\s*=', s):
-        s, n = re.subn(r'(?m)^(\s*)react\s*\{', r'\1react {\n\1    debuggableVariants = []', s, count=1)
-        if n != 1: raise SystemExit('Could not locate React Gradle configuration')
-        p.write_text(s)
-    print('Debug APK will include the JavaScript bundle')
-          PYBUNDLE
+          python3 -c "from pathlib import Path; import re; p=Path('android/app/build.gradle'); s=p.read_text(); s,n=re.subn(r'(?m)^(\\s*)react\\s*\\{', r'\\1react {\\n\\1    debuggableVariants = []', s, count=1) if not re.search(r'(?m)^\\s*debuggableVariants\\s*=', p.read_text()) else (p.read_text(), 1); (_ for _ in ()).throw(SystemExit('React Gradle block not found')) if n != 1 else p.write_text(s)"
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -43,3 +33,4 @@ jobs:
         with:
           name: Talky-Tales-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
