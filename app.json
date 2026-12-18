@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Talky Tales",
+    "slug": "talky-tales-kids",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FFF4D8"
+    },
+    "android": {
+      "package": "com.talkytales.kids",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF4D8"
+      }
+    }
+  }
+}
